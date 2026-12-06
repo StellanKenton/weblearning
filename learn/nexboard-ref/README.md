@@ -1,6 +1,8 @@
 # nexboard-ref
 
-nexs 看板的参考版（Claude 写）。每个学习阶段一个 tag：`git checkout s1` 看 S1 的代码。
+nexs 看板的**答案**（Claude 写）。每个学习阶段一个 tag：`git checkout s1` 看 S1 的代码。
+
+先看例子 `learn/joint-demo` 自己做；做完或卡住超过 30 分钟再来看这里。
 
 - 工作区：/config/Desktop/code/web（进度见 PROGRESS.md）
 - 学习计划：NoteRepo/Web/Web学习计划.md
