@@ -1,5 +1,5 @@
 /* =========================================================
-   例子 S1 样式表
+   例子样式表（S1 写的布局；S2 只在第 7 节末尾加了表单和离线状态）
    读法：从上往下 = 变量 → 全局 → 顶栏 → 布局 → 关节卡 → 行程尺 → 侧栏 → 响应式
    ========================================================= */
 
@@ -186,6 +186,22 @@ ul, ol { list-style: none; }
 }
 .event time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .event--warn { --tone: var(--danger); }
+
+/* S2：添加事件的表单、后端连不上时的标签 */
+.event-form { display: flex; gap: 6px; }
+.event-form input { flex: 1; min-width: 0; }
+.event-form select, .event-form input, .event-form button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.event-form button { cursor: pointer; border-color: var(--accent); color: var(--accent); }
+.form-error { font-size: 0.8rem; color: var(--danger); }
+.badge--off { color: var(--danger); border-color: var(--danger); }
 
 /* ---------- 8. 页脚 ---------- */
 .footer { text-align: center; font-size: 0.75rem; color: var(--muted); padding: 20px 0; }

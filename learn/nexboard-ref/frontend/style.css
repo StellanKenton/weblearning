@@ -1,5 +1,5 @@
 /* =========================================================
-   阶段 S1 样式表
+   看板样式表（S1 写的布局；S2 加了第 7b 节：离线圆点、网卡表、待接入面板）
    读法：从上往下 = 变量 → 全局 → 顶栏 → 卡片 → 面板 → 图表 → 响应式
    ========================================================= */
 
@@ -167,6 +167,18 @@ h1, h2, p { margin: 0; }
   opacity: 0.55;
 }
 .chart__bar--today { opacity: 1; }
+
+/* ---------- 7b. S2 新增 ---------- */
+.dot--off { background: var(--danger); }
+
+.nettable { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.nettable th { text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--border); padding: 6px 4px; }
+.nettable td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
+.nettable th:not(:first-child), .nettable td:not(:first-child) { text-align: right; }
+.nettable .is-default td:first-child { color: var(--accent); font-weight: 600; }
+
+.panel--todo { border-style: dashed; }
+.todo { font-size: 0.875rem; color: var(--muted); }
 
 /* ---------- 8. 页脚 ---------- */
 .footer { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 24px 0; }

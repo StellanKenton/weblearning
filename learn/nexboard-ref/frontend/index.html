@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<!-- 阶段 S1：纯 HTML + CSS，所有数字都是写死的假数据。S2 再用 JS 让它动起来。 -->
+<!-- 阶段 S2：页面骨架在这里，数字由 app.js 每 10 秒向后端（/api/v1/system/...）要一次再填进来。 -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <!-- 告诉手机浏览器：按设备真实宽度排版，不要假装自己是 980px 宽的电脑屏幕 -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>nexs 看板</title>
   <link rel="stylesheet" href="style.css">
@@ -13,94 +12,70 @@
   <!-- ========== 顶栏 ========== -->
   <header class="topbar">
     <div class="brand">
-      <span class="dot dot--ok"></span>
-      <h1>nexs 看板</h1>
+      <span class="dot" id="status-dot"></span>
+      <h1><span id="hostname">nexs</span> 看板</h1>
     </div>
-    <p class="meta">GCP 新加坡 · 已运行 <strong>3 天 4 小时</strong> · 更新于 14:32</p>
+    <p class="meta" id="meta">连接中…</p>
   </header>
 
   <main class="page">
 
-    <!-- ========== 第 1 区：四张状态卡 ========== -->
+    <!-- ========== 第 1 区：四张状态卡（GET /api/v1/system/now） ========== -->
     <section class="cards" aria-label="机器状态">
 
-      <article class="card">
-        <h2 class="card__title">本月出站流量</h2>
-        <p class="card__value">6.2 <small>GB</small></p>
-        <!-- 进度条：外框是 .bar，里面那条的宽度表示百分比 -->
-        <div class="bar"><div class="bar__fill" style="width: 62%"></div></div>
-        <p class="card__note">预算 10 GB · 已用 62%</p>
+      <article class="card" id="card-net">
+        <h2 class="card__title">出站流量（开机以来）</h2>
+        <p class="card__value" data-field="value">—</p>
+        <div class="bar"><div class="bar__fill" style="width: 0%"></div></div>
+        <p class="card__note" data-field="note">—</p>
       </article>
 
-      <article class="card">
+      <article class="card" id="card-cpu">
         <h2 class="card__title">CPU</h2>
-        <p class="card__value">7 <small>%</small></p>
-        <div class="bar"><div class="bar__fill" style="width: 7%"></div></div>
-        <p class="card__note">1 vCPU（共享）· 负载 0.08</p>
+        <p class="card__value" data-field="value">—</p>
+        <div class="bar"><div class="bar__fill" style="width: 0%"></div></div>
+        <p class="card__note" data-field="note">—</p>
       </article>
 
-      <article class="card card--warn">
+      <article class="card" id="card-mem">
         <h2 class="card__title">内存</h2>
-        <p class="card__value">421 <small>/ 561 MiB</small></p>
-        <div class="bar"><div class="bar__fill" style="width: 75%"></div></div>
-        <p class="card__note">75% · swap 已用 112 MiB</p>
+        <p class="card__value" data-field="value">—</p>
+        <div class="bar"><div class="bar__fill" style="width: 0%"></div></div>
+        <p class="card__note" data-field="note">—</p>
       </article>
 
-      <article class="card">
+      <article class="card" id="card-disk">
         <h2 class="card__title">磁盘</h2>
-        <p class="card__value">2.4 <small>/ 9.7 GB</small></p>
-        <div class="bar"><div class="bar__fill" style="width: 25%"></div></div>
-        <p class="card__note">25%</p>
+        <p class="card__value" data-field="value">—</p>
+        <div class="bar"><div class="bar__fill" style="width: 0%"></div></div>
+        <p class="card__note" data-field="note">—</p>
       </article>
 
     </section>
 
-    <!-- ========== 第 2 区：流量柱状图 + Claude 额度，宽屏时左右并排 ========== -->
+    <!-- ========== 第 2 区：网卡表 + Claude 额度（S4 接入） ========== -->
     <section class="panels">
 
       <article class="panel">
-        <h2 class="panel__title">近 7 天出站流量（MB）</h2>
-        <!-- 纯 CSS 柱状图：每根柱子的高度用 --h 变量传进去。S2 会改成 JS 生成 -->
-        <div class="chart">
-          <div class="chart__col"><div class="chart__bar" style="--h: 35%"></div><span>周一</span></div>
-          <div class="chart__col"><div class="chart__bar" style="--h: 52%"></div><span>周二</span></div>
-          <div class="chart__col"><div class="chart__bar" style="--h: 28%"></div><span>周三</span></div>
-          <div class="chart__col"><div class="chart__bar" style="--h: 80%"></div><span>周四</span></div>
-          <div class="chart__col"><div class="chart__bar" style="--h: 64%"></div><span>周五</span></div>
-          <div class="chart__col"><div class="chart__bar" style="--h: 47%"></div><span>周六</span></div>
-          <div class="chart__col"><div class="chart__bar chart__bar--today" style="--h: 20%"></div><span>今天</span></div>
-        </div>
+        <h2 class="panel__title">网卡累计收发（GET /api/v1/system/net）</h2>
+        <table class="nettable">
+          <thead><tr><th>网卡</th><th>收（rx）</th><th>发（tx）</th></tr></thead>
+          <tbody id="net-rows"></tbody>
+        </table>
+        <p class="panel__foot">开机以来的累计值；近 7 天流量曲线在 S4（数据库）接入。</p>
       </article>
 
-      <article class="panel">
+      <article class="panel panel--todo">
         <h2 class="panel__title">Claude 订阅额度</h2>
-
-        <div class="quota">
-          <div class="quota__head">
-            <span>5 小时窗口</span>
-            <strong>38%</strong>
-          </div>
-          <div class="bar"><div class="bar__fill" style="width: 38%"></div></div>
-          <p class="quota__reset">16:00 重置</p>
-        </div>
-
-        <div class="quota">
-          <div class="quota__head">
-            <span>每周</span>
-            <strong>81%</strong>
-          </div>
-          <div class="bar bar--danger"><div class="bar__fill" style="width: 81%"></div></div>
-          <p class="quota__reset">周四 09:00 重置</p>
-        </div>
-
-        <p class="panel__foot">最后上报：容器 · 3 分钟前</p>
+        <p class="todo">S4 接入：Claude Code 状态栏脚本上报后显示 5 小时 / 每周额度。</p>
       </article>
 
     </section>
 
   </main>
 
-  <footer class="footer">S1 静态版 · 数据为假数据</footer>
+  <footer class="footer">S2 · 数据来自本机 /proc，每 10 秒刷新</footer>
 
+  <script src="app.js"></script>
 </body>
 </html>
