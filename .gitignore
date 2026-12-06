@@ -1,0 +1,44 @@
+# 各自独立的仓库 / 临时试验
+projects/
+sandbox/
+
+# 密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 数据库
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# 前端（S6 起）
+node_modules/
+dist/
+.vite/
+coverage/
+
+# 日志
+*.log
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Claude Code 本机设置
+.claude/settings.local.json
