@@ -1,0 +1,187 @@
+/* =========================================================
+   阶段 S1 样式表
+   读法：从上往下 = 变量 → 全局 → 顶栏 → 卡片 → 面板 → 图表 → 响应式
+   ========================================================= */
+
+/* ---------- 1. 变量：颜色、间距集中定义，改一处全站生效（像 #define） ---------- */
+:root {
+  --bg:        #0f1216;
+  --surface:   #171b21;
+  --border:    #262c35;
+  --text:      #e6e9ee;
+  --muted:     #8b95a3;
+  --accent:    #4c9aff;
+  --ok:        #3fb27f;
+  --warn:      #e0a030;
+  --danger:    #e5534b;
+
+  --radius:    12px;
+  --gap:       16px;
+}
+
+/* 系统是浅色模式时换一套颜色；HTML 不用改 */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:      #f4f6f9;
+    --surface: #ffffff;
+    --border:  #dfe3ea;
+    --text:    #1b1f24;
+    --muted:   #5f6b7a;
+  }
+}
+
+/* ---------- 2. 全局 ---------- */
+
+/* 让 width 包含 padding 和 border，算尺寸不再头疼（盒模型，见笔记） */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.5;
+}
+
+h1, h2, p { margin: 0; }
+
+/* 页面主体：最宽 1200px，居中，左右留白 */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--gap);
+  display: flex;
+  flex-direction: column;   /* 卡片区和面板区上下排 */
+  gap: var(--gap);
+}
+
+/* ---------- 3. 顶栏：Flexbox 横排，两端对齐 ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;  /* 左边品牌，右边信息 */
+  align-items: center;
+  flex-wrap: wrap;                 /* 太窄时自动换行 */
+  gap: 8px;
+  padding: 12px var(--gap);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 { font-size: 1.15rem; }
+
+.meta { color: var(--muted); font-size: 0.875rem; }
+.meta strong { color: var(--text); font-weight: 600; }
+
+/* 绿色小圆点：表示在线 */
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot--ok { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+
+/* ---------- 4. 状态卡：Grid 网格，列数由下面的媒体查询决定 ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;      /* 默认（手机）：1 列 */
+  gap: var(--gap);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card__title { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+.card__value { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card__value small { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+.card__note  { font-size: 0.8rem; color: var(--muted); }
+
+/* 告警卡：只改一个变量，进度条和边框一起变色 */
+.card--warn { border-color: var(--warn); --fill: var(--warn); }
+
+/* ---------- 5. 进度条 ---------- */
+.bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;                /* 把里面那条的圆角裁掉 */
+}
+.bar__fill {
+  height: 100%;
+  background: var(--fill, var(--accent));   /* 有 --fill 用 --fill，没有就用 --accent */
+  border-radius: inherit;
+}
+.bar--danger { --fill: var(--danger); }
+
+/* ---------- 6. 面板 ---------- */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panel__title { font-size: 1rem; font-weight: 600; }
+.panel__foot  { font-size: 0.8rem; color: var(--muted); margin-top: auto; }
+
+/* Claude 额度 */
+.quota { display: flex; flex-direction: column; gap: 6px; }
+.quota__head { display: flex; justify-content: space-between; font-size: 0.9rem; }
+.quota__head strong { font-variant-numeric: tabular-nums; }
+.quota__reset { font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- 7. 纯 CSS 柱状图 ---------- */
+.chart {
+  height: 180px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.chart__col {
+  flex: 1;                          /* 7 根柱子平分宽度 */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;        /* 柱子贴底 */
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.chart__bar {
+  width: 100%;
+  max-width: 36px;
+  height: var(--h);                 /* 高度来自 HTML 里的 style="--h: 35%" */
+  background: var(--accent);
+  border-radius: 6px 6px 2px 2px;
+  opacity: 0.55;
+}
+.chart__bar--today { opacity: 1; }
+
+/* ---------- 8. 页脚 ---------- */
+.footer { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 24px 0; }
+
+/* =========================================================
+   9. 响应式：屏幕变宽时改变列数（移动优先：上面写手机，这里往大屏加）
+   ========================================================= */
+
+/* 平板：≥ 640px，卡片 2 列 */
+@media (min-width: 640px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* 电脑：≥ 1000px，卡片 4 列，面板左宽右窄 */
+@media (min-width: 1000px) {
+  .cards  { grid-template-columns: repeat(4, 1fr); }
+  .panels { grid-template-columns: 2fr 1fr; }
+}
