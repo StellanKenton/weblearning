@@ -1,11 +1,150 @@
 <!DOCTYPE html>
+<!-- 例子 S1：关节监控台。纯 HTML + CSS，所有数字都是写死的假数据。 -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <!-- 手机按真实宽度排版；少了这行，手机会把页面当 980px 宽的电脑页缩小显示 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>关节监控台</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>关节监控台</h1>
-  <p>S0：仓库建好了，页面能在浏览器里打开。</p>
+
+  <!-- ========== 顶栏：左边名字 + 状态标签，右边信息（Flex 两端对齐） ========== -->
+  <header class="topbar">
+    <div class="topbar__name">
+      <h1>六轴臂 A1</h1>
+      <span class="badge">运行中</span>
+    </div>
+    <p class="topbar__meta">控制器 192.168.1.20 · 控制周期 <strong>1 kHz</strong> · 更新于 09:15</p>
+  </header>
+
+  <!-- ========== 主体：手机上下排；宽屏左边关节、右边侧栏（Grid 2fr 1fr） ========== -->
+  <div class="layout">
+
+    <!-- 六张关节卡：Grid 网格，列数由最下面的媒体查询决定 -->
+    <main class="joints" aria-label="关节状态">
+
+      <article class="joint">
+        <header class="joint__head">
+          <h2 class="joint__name">J1 底座</h2>
+          <span class="joint__temp">42 ℃</span>
+        </header>
+        <p class="joint__angle">-35.2<small>°</small></p>
+        <!-- 行程尺：一条轨道，上面一个标记。标记的位置用 --pos 变量传进去 -->
+        <div class="range"><span class="range__mark" style="--pos: 40%"></span></div>
+        <div class="range__ends"><span>-170°</span><span>170°</span></div>
+        <!-- dl = 名字/值 列表：dt 是名字，dd 是值 -->
+        <dl class="stats">
+          <div><dt>电流</dt><dd>1.8 A</dd></div>
+          <div><dt>速度</dt><dd>12 °/s</dd></div>
+        </dl>
+      </article>
+
+      <article class="joint">
+        <header class="joint__head">
+          <h2 class="joint__name">J2 肩</h2>
+          <span class="joint__temp">55 ℃</span>
+        </header>
+        <p class="joint__angle">78.0<small>°</small></p>
+        <div class="range"><span class="range__mark" style="--pos: 82%"></span></div>
+        <div class="range__ends"><span>-90°</span><span>130°</span></div>
+        <dl class="stats">
+          <div><dt>电流</dt><dd>4.6 A</dd></div>
+          <div><dt>速度</dt><dd>0 °/s</dd></div>
+        </dl>
+      </article>
+
+      <!-- 过热关节：只多一个 class joint--hot，边框、温度、标记一起变红 -->
+      <article class="joint joint--hot">
+        <header class="joint__head">
+          <h2 class="joint__name">J3 肘</h2>
+          <span class="joint__temp">71 ℃</span>
+        </header>
+        <p class="joint__angle">-112.5<small>°</small></p>
+        <div class="range"><span class="range__mark" style="--pos: 12%"></span></div>
+        <div class="range__ends"><span>-135°</span><span>60°</span></div>
+        <dl class="stats">
+          <div><dt>电流</dt><dd>5.9 A</dd></div>
+          <div><dt>速度</dt><dd>-20 °/s</dd></div>
+        </dl>
+      </article>
+
+      <article class="joint">
+        <header class="joint__head">
+          <h2 class="joint__name">J4 前臂</h2>
+          <span class="joint__temp">38 ℃</span>
+        </header>
+        <p class="joint__angle">10.4<small>°</small></p>
+        <div class="range"><span class="range__mark" style="--pos: 53%"></span></div>
+        <div class="range__ends"><span>-180°</span><span>180°</span></div>
+        <dl class="stats">
+          <div><dt>电流</dt><dd>0.7 A</dd></div>
+          <div><dt>速度</dt><dd>35 °/s</dd></div>
+        </dl>
+      </article>
+
+      <article class="joint">
+        <header class="joint__head">
+          <h2 class="joint__name">J5 腕摆</h2>
+          <span class="joint__temp">36 ℃</span>
+        </header>
+        <p class="joint__angle">-5.0<small>°</small></p>
+        <div class="range"><span class="range__mark" style="--pos: 48%"></span></div>
+        <div class="range__ends"><span>-120°</span><span>120°</span></div>
+        <dl class="stats">
+          <div><dt>电流</dt><dd>0.4 A</dd></div>
+          <div><dt>速度</dt><dd>0 °/s</dd></div>
+        </dl>
+      </article>
+
+      <article class="joint">
+        <header class="joint__head">
+          <h2 class="joint__name">J6 腕转</h2>
+          <span class="joint__temp">34 ℃</span>
+        </header>
+        <p class="joint__angle">90.0<small>°</small></p>
+        <div class="range"><span class="range__mark" style="--pos: 63%"></span></div>
+        <div class="range__ends"><span>-360°</span><span>360°</span></div>
+        <dl class="stats">
+          <div><dt>电流</dt><dd>0.2 A</dd></div>
+          <div><dt>速度</dt><dd>60 °/s</dd></div>
+        </dl>
+      </article>
+
+    </main>
+
+    <!-- 侧栏：aside = 和主体相关、但不是主体的内容 -->
+    <aside class="side">
+
+      <section class="panel">
+        <h2 class="panel__title">各关节负载率</h2>
+        <!-- 横向条形图：每行 = 名字 + 轨道 + 数值。条的长度用 --v 变量传进去 -->
+        <ul class="hbars">
+          <li class="hbars__row"><span class="hbars__label">J1</span><div class="hbars__track"><div class="hbars__fill" style="--v: 34%"></div></div><span class="hbars__value">34%</span></li>
+          <li class="hbars__row"><span class="hbars__label">J2</span><div class="hbars__track"><div class="hbars__fill" style="--v: 68%"></div></div><span class="hbars__value">68%</span></li>
+          <li class="hbars__row hbars__row--max"><span class="hbars__label">J3</span><div class="hbars__track"><div class="hbars__fill" style="--v: 86%"></div></div><span class="hbars__value">86%</span></li>
+          <li class="hbars__row"><span class="hbars__label">J4</span><div class="hbars__track"><div class="hbars__fill" style="--v: 15%"></div></div><span class="hbars__value">15%</span></li>
+          <li class="hbars__row"><span class="hbars__label">J5</span><div class="hbars__track"><div class="hbars__fill" style="--v: 9%"></div></div><span class="hbars__value">9%</span></li>
+          <li class="hbars__row"><span class="hbars__label">J6</span><div class="hbars__track"><div class="hbars__fill" style="--v: 5%"></div></div><span class="hbars__value">5%</span></li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title">最近事件</h2>
+        <!-- ol = 有顺序的列表；time = 时间 -->
+        <ol class="events">
+          <li class="event event--warn"><time>09:12</time><span>J3 温度 71 ℃，超过 70 ℃ 告警线</span></li>
+          <li class="event"><time>08:40</time><span>回零完成</span></li>
+          <li class="event"><time>08:38</time><span>上电，自检通过</span></li>
+        </ol>
+      </section>
+
+    </aside>
+
+  </div>
+
+  <footer class="footer">例子 S1 · 数据为假数据</footer>
+
 </body>
 </html>
